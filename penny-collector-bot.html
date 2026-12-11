@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Penny Collector Bot</title>
+<style>
+:root{--bg:#0b1220;--panel:#141e30;--panel2:#1b2940;--text:#f4f7fb;--muted:#a8b4c7;--green:#35d39a;--yellow:#ffd166;--red:#ff7373;--line:#2b3a52}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2e,#080d17 65%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{width:46px;height:46px;border-radius:14px;background:#173c35;display:grid;place-items:center;color:var(--green);font-size:25px;font-weight:800}
+h1{font-size:23px;margin:0} .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:rgba(20,30,48,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 10px 28px #0002}
+.hero{background:linear-gradient(135deg,#173c35,#172b3d);border-color:#286052}
+.eyebrow{color:#b7d8cf;text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:700}
+.big{font-size:32px;font-weight:800;margin:5px 0}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);padding:13px;border-radius:13px}.stat strong{display:block;font-size:21px;margin-top:4px}
+h2{font-size:17px;margin:0 0 12px}label{display:block;color:#c5cfdd;font-size:13px;margin:11px 0 6px}
+input,select{width:100%;padding:12px;border-radius:11px;border:1px solid #35445c;background:#0d1727;color:var(--text);font:inherit;min-height:46px}
+button{border:0;border-radius:11px;padding:12px 15px;font-weight:750;font-size:14px;cursor:pointer}
+.primary{background:var(--green);color:#06251c;width:100%;margin-top:14px}.secondary{background:#293a53;color:#edf4ff}.danger{background:#492b34;color:#ffd9dd}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.pill{display:inline-block;border-radius:99px;padding:4px 9px;font-size:11px;background:#26364c;color:#d8e5f5}
+.entry{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px}.entry:first-child{border-top:0}.entry b{display:block}.entry small{color:var(--muted)}
+.note{font-size:13px;line-height:1.5;color:#c0cada}.warning{border-left:3px solid var(--yellow);padding-left:11px}.good{color:var(--green)}.bad{color:var(--red)}
+a{color:#8ddfc2}footer{text-align:center;color:#8090a8;font-size:11px;margin-top:20px}
+@media(min-width:600px){main{padding-top:32px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="logo">₿</div><div><h1>Penny Collector Bot</h1><div class="sub">Tu registro personal de recompensas Bitcoin</div></div></header>
+
+  <section class="card hero">
+    <div class="eyebrow">Valor estimado de tus BTC registrados</div>
+    <div class="big" id="usdTotal">$0.00</div>
+    <div class="small" id="priceLine">Consultando precio público de BTC…</div>
+    <div class="small" style="margin-top:8px">Estimación informativa; no representa el saldo de Cash App.</div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span class="small">Confirmados</span><strong id="confirmed">0 sats</strong></div>
+    <div class="stat"><span class="small">Pendientes</span><strong id="pending">0 sats</strong></div>
+    <div class="stat"><span class="small">Objetivo</span><strong id="goal">10,000 sats</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>➕ Registrar recompensa</h2>
+    <label for="source">Fuente o descripción</label><input id="source" maxlength="80" placeholder="Ej. recompensa de una app">
+    <div class="row">
+      <div><label for="sats">Cantidad (satoshis)</label><input id="sats" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 250"></div>
+      <div><label for="status">Estado</label><select id="status"><option value="pending">Pendiente</option><option value="confirmed">Confirmado</option></select></div>
+    </div>
+    <label for="date">Fecha</label><input id="date" type="date">
+    <label for="txid">ID público de transacción (opcional)</label><input id="txid" maxlength="120" placeholder="No incluyas claves ni datos privados">
+    <button class="primary" id="add">Guardar recompensa</button>
+    <p class="small">Los datos se guardan en este navegador de tu dispositivo. No se envían a un servidor.</p>
+  </section>
+
+  <section class="card">
+    <div class="row"><h2 style="margin:0">📒 Historial</h2><button class="secondary" id="export" style="flex:0 0 auto">Exportar CSV</button></div>
+    <div id="history" class="note" style="margin-top:10px">Todavía no has registrado recompensas.</div>
+  </section>
+
+  <section class="card">
+    <h2>🎯 Tu objetivo</h2>
+    <label for="goalInput">Objetivo en satoshis</label><input id="goalInput" type="number" min="1" step="1" value="10000" inputmode="numeric">
+    <button class="secondary" id="saveGoal" style="width:100%;margin-top:10px">Guardar objetivo</button>
+    <div class="small" id="progressText" style="margin-top:10px">Progreso: 0%</div>
+    <div style="height:9px;background:#0b1422;border-radius:99px;overflow:hidden;margin-top:7px"><div id="progress" style="height:100%;width:0;background:var(--green)"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>📲 Recibir Bitcoin en Cash App</h2>
+    <ol class="note" style="padding-left:20px">
+      <li>Abre Cash App y entra en la sección Bitcoin.</li>
+      <li>Busca la opción para recibir Bitcoin y revisa si tu cuenta es elegible.</li>
+      <li>Selecciona la red/dirección correcta que corresponda al envío.</li>
+      <li>Comparte únicamente la dirección pública o el QR de recepción con quien te pagará.</li>
+      <li>Comprueba en Cash App que el depósito llegó. Después puedes marcarlo como confirmado aquí.</li>
+    </ol>
+    <p class="note warning">Nunca compartas tu PIN, contraseña, frase de recuperación o claves privadas. No pagues una tarifa por adelantado para “desbloquear” recompensas.</p>
+  </section>
+
+  <section class="card">
+    <h2>⚠️ Seguridad y límites</h2>
+    <p class="note">Esta herramienta es un registro manual. No mina Bitcoin, no reclama recompensas automáticamente, no inicia transferencias y no está conectada a Cash App. Las recompensas dependen de terceros y no están garantizadas. El precio de BTC puede subir o bajar. Desconfía de promesas de ganancias fijas, depósitos obligatorios o pagos para liberar saldo.</p>
+    <p class="note">No introduzcas aquí contraseñas, PIN, frases semilla, claves privadas ni información bancaria.</p>
+  </section>
+  <footer>Penny Collector Bot · Datos guardados localmente en este navegador · Precio BTC de fuente pública</footer>
+</main>
+<script>
+const KEY='pennyCollectorEntries_v1', GOAL='pennyCollectorGoal_v1';
+let entries=[]; let btcPrice=null;
+const $=id=>document.getElementById(id);
+function load(){try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{entries=[]}
+ const g=Number(localStorage.getItem(GOAL)||10000);$('goalInput').value=g;$('date').value=new Date().toISOString().slice(0,10);render();}
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));render();}
+function totals(){return entries.reduce((a,e)=>{a[e.status]+=e.sats;return a},{confirmed:0,pending:0});}
+function render(){const t=totals(),g=Math.max(1,Number(localStorage.getItem(GOAL)||10000)),all=t.confirmed+t.pending;
+ $('confirmed').textContent=t.confirmed.toLocaleString()+' sats';$('pending').textContent=t.pending.toLocaleString()+' sats';$('goal').textContent=g.toLocaleString()+' sats';
+ $('usdTotal').textContent=btcPrice===null?'—':usd((all/1e8)*btcPrice);
+ const pct=Math.min(100,Math.round(t.confirmed/g*100));$('progress').style.width=pct+'%';$('progressText').textContent=`Progreso confirmado: ${pct}% (${t.confirmed.toLocaleString()} / ${g.toLocaleString()} sats)`;
+ $('history').innerHTML=entries.length?entries.slice().reverse().map(e=>`<div class="entry"><div><b>${esc(e.source)}</b><small>${esc(e.date)} · ${e.status==='confirmed'?'Confirmado':'Pendiente'}${e.txid?' · ID: '+esc(e.txid):''}</small></div><div style="text-align:right;white-space:nowrap"><b>${e.sats.toLocaleString()} sats</b><button class="danger" style="padding:5px 8px;margin-top:5px;font-size:11px" onclick="removeEntry('${e.id}')">Eliminar</button></div></div>`).join(''):'Todavía no has registrado recompensas.';}
+function usd(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('add').onclick=()=>{const source=$('source').value.trim(),sats=Number($('sats').value),date=$('date').value;
+ if(!source||!Number.isSafeInteger(sats)||sats<1||!date){alert('Completa la fuente, una cantidad válida de satoshis y la fecha.');return;}
+ entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),source,sats,status:$('status').value,date,txid:$('txid').value.trim()});
+ save();$('source').value='';$('sats').value='';$('txid').value='';$('status').value='pending';};
+window.removeEntry=id=>{if(confirm('¿Eliminar este registro?')){entries=entries.filter(e=>e.id!==id);save();}};
+$('saveGoal').onclick=()=>{const g=Number($('goalInput').value);if(!Number.isSafeInteger(g)||g<1){alert('Introduce un objetivo válido.');return;}localStorage.setItem(GOAL,String(g));render();};
+$('export').onclick=()=>{const rows=[['Fuente','Satoshis','Estado','Fecha','ID publico'],...entries.map(e=>[e.source,e.sats,e.status,e.date,e.txid])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='penny-collector-registros.csv';a.click();URL.revokeObjectURL(a.href);};
+async function fetchPrice(){try{const r=await fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot');if(!r.ok)throw Error();const j=await r.json();const p=Number(j.data.amount);if(!Number.isFinite(p)||p<=0)throw Error();btcPrice=p;$('priceLine').textContent=`BTC: ${usd(p)} · Actualizado: ${new Date().toLocaleString()}`;render();}catch{$('priceLine').textContent='Precio no disponible ahora. Tus registros siguen guardados.';}}
+load();fetchPrice();setInterval(fetchPrice,300000);
+</script>
+</body>
+</html>
